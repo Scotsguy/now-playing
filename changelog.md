@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.105.0-beta.1
+
+- Updated to mc26.4-rc-1
+
 ## 2.104.1
 
 - Added a check for Music volume level as well as Master volume level (Obey23) (#58)

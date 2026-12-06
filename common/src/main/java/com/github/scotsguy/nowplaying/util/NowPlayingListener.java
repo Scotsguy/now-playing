@@ -34,11 +34,16 @@ import org.jetbrains.annotations.NotNull;
 import static com.github.scotsguy.nowplaying.config.Config.options;
 
 public class NowPlayingListener implements SoundEventListener {
+
     @Override
-    public void onPlaySound(@NotNull SoundInstance soundInstance,
-                            @NotNull WeighedSoundEvents soundSet, float f) {
-        if (soundInstance.getSource() == SoundSource.MUSIC) {
-            Identifier location = soundInstance.getSound().getLocation();
+    public void onPlaySound(
+            @NotNull SoundInstance sound,
+            @NotNull WeighedSoundEvents soundEvent,
+            float range,
+            boolean soundEngineLoaded
+    ) {
+        if (sound.getSource() == SoundSource.MUSIC) {
+            Identifier location = sound.getSound().getLocation();
             NowPlaying.lastMusic = location;
 
             if (!options().onlyKeybind

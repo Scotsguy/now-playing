@@ -26,9 +26,9 @@ import com.github.scotsguy.nowplaying.config.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -39,10 +39,13 @@ import java.util.List;
 import static com.github.scotsguy.nowplaying.util.Localization.localized;
 
 public class NowPlayingToast implements Toast {
-    private static final Identifier BACKGROUND_SPRITE_LIGHT = Identifier.withDefaultNamespace("toast/recipe");
+
+    private static final Identifier BACKGROUND_SPRITE_LIGHT =
+            Identifier.withDefaultNamespace("toast/recipe");
     private static final int NOW_PLAYING_COLOR_LIGHT = 0xFF800080;
     private static final int TITLE_COLOR_LIGHT = 0xFF000000;
-    private static final Identifier BACKGROUND_SPRITE_DARK = Identifier.withDefaultNamespace("toast/advancement");
+    private static final Identifier BACKGROUND_SPRITE_DARK =
+            Identifier.withDefaultNamespace("toast/advancement");
     private static final int NOW_PLAYING_COLOR_DARK = 0xFF993299;
     private static final int TITLE_COLOR_DARK = 0xFFD1D1D1;
 
@@ -59,7 +62,13 @@ public class NowPlayingToast implements Toast {
     private static final int TEXT_LEFT_MARGIN = 30;
     private static final int TEXT_RIGHT_MARGIN = 7;
 
-    public NowPlayingToast(Component description, Identifier discSprite, long displayTime, float scale, boolean darkMode) {
+    public NowPlayingToast(
+            Component description,
+            Identifier discSprite,
+            long displayTime,
+            float scale,
+            boolean darkMode
+    ) {
         this.description = description;
         this.discSprite = discSprite;
         this.displayTime = displayTime;
@@ -86,7 +95,11 @@ public class NowPlayingToast implements Toast {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, @NotNull Font font, long startTime) {
+    public void extractRenderState(
+            @NotNull GuiGraphicsExtractor graphics,
+            @NotNull Font font,
+            long startTime
+    ) {
         this.startTime = startTime;
         if (scale != 1.0F) {
             graphics.pose().pushMatrix();
@@ -97,14 +110,16 @@ public class NowPlayingToast implements Toast {
         Minecraft mc = Minecraft.getInstance();
         int width = this.width();
         int height = this.height();
-        List<FormattedCharSequence> textLines = mc.gui.hud.getFont().split(description, width - TEXT_LEFT_MARGIN - TEXT_RIGHT_MARGIN);
+        List<FormattedCharSequence> textLines = mc.gui.hud.getFont()
+                .split(description, width - TEXT_LEFT_MARGIN - TEXT_RIGHT_MARGIN);
 
         if (width == 160 && textLines.size() <= 1) {
             // Text fits, draw the whole toast from the texture
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 0, 0, width, height);
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, 0, 0, width, height);
         } else {
             // Stretch toast by drawing the sprite multiple times
-            height = height + Math.max(0, textLines.size() - (Config.options().simpleToast ? 2 : 1)) * 12;
+            height = height
+                    + Math.max(0, textLines.size() - (Config.options().simpleToast ? 2 : 1)) * 12;
             int bottomHeight = Math.min(4, height - 28);
 
             // Draw the top border
@@ -112,44 +127,128 @@ public class NowPlayingToast implements Toast {
 
             // Draw plain background
             for (int n = 28; n < height - bottomHeight; n += 10) {
-                this.renderBackgroundRow(graphics, width, 16 /* middle */, n, Math.min(16, height - n - bottomHeight));
+                this.renderBackgroundRow(
+                        graphics,
+                        width,
+                        16 /* middle */,
+                        n,
+                        Math.min(16, height - n - bottomHeight)
+                );
             }
 
             // Draw the bottom border
-            this.renderBackgroundRow(graphics, width, 32 - bottomHeight, height - bottomHeight, bottomHeight);
+            this.renderBackgroundRow(
+                    graphics,
+                    width,
+                    32 - bottomHeight,
+                    height - bottomHeight,
+                    bottomHeight
+            );
         }
 
         if (Config.options().simpleToast) {
             // Draw song title only
             for (int i = 0; i < textLines.size(); ++i) {
-                graphics.text(mc.font, textLines.get(i), TEXT_LEFT_MARGIN, (textLines.size() == 1 ? 12 : 6 + i * 12), titleColor, false);
+                graphics.text(
+                        mc.font,
+                        textLines.get(i),
+                        TEXT_LEFT_MARGIN,
+                        (textLines.size() == 1 ? 12 : 6 + i * 12),
+                        titleColor,
+                        false
+                );
             }
         } else {
             // Draw "Now Playing"
-            graphics.text(mc.font, localized("message", "nowPlaying"), TEXT_LEFT_MARGIN, 7, nowPlayingColor, false);
+            graphics.text(
+                    mc.font,
+                    localized("message", "nowPlaying"),
+                    TEXT_LEFT_MARGIN,
+                    7,
+                    nowPlayingColor,
+                    false
+            );
 
             // Draw song title
             for (int i = 0; i < textLines.size(); ++i) {
-                graphics.text(mc.font, textLines.get(i), TEXT_LEFT_MARGIN, (18 + i * 12), titleColor, false);
+                graphics.text(
+                        mc.font,
+                        textLines.get(i),
+                        TEXT_LEFT_MARGIN,
+                        (18 + i * 12),
+                        titleColor,
+                        false
+                );
             }
         }
 
         // Draw icon
-        graphics.blit(RenderPipelines.GUI_TEXTURED, discSprite, 9, (height / 2) - (16 / 2), 0, 0, 16, 16, 16, 16);
+        graphics.blit(
+                GuiPipeline.TEXTURED,
+                discSprite,
+                9,
+                (height / 2) - (16 / 2),
+                0,
+                0,
+                16,
+                16,
+                16,
+                16
+        );
 
-        if (scale != 1.0F) graphics.pose().popMatrix();
+        if (scale != 1.0F)
+            graphics.pose().popMatrix();
     }
 
-    private void renderBackgroundRow(GuiGraphicsExtractor graphics, int i, int vOffset, int y, int vHeight) {
+    private void renderBackgroundRow(
+            GuiGraphicsExtractor graphics,
+            int i,
+            int vOffset,
+            int y,
+            int vHeight
+    ) {
         int uWidth = vOffset == 0 ? 20 : 5;
         int n = Math.min(60, i - uWidth);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 160, 32, 0, vOffset, 0, y, uWidth, vHeight);
+        graphics.blitSprite(
+                GuiPipeline.TEXTURED,
+                sprite,
+                160,
+                32,
+                0,
+                vOffset,
+                0,
+                y,
+                uWidth,
+                vHeight
+        );
 
         for (int o = uWidth; o < i - n; o += 64) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 160, 32, 32, vOffset, o, y, Math.min(64, i - o - n), vHeight);
+            graphics.blitSprite(
+                    GuiPipeline.TEXTURED,
+                    sprite,
+                    160,
+                    32,
+                    32,
+                    vOffset,
+                    o,
+                    y,
+                    Math.min(64, i - o - n),
+                    vHeight
+            );
         }
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, 160, 32, 160 - n, vOffset, i - n, y, n, vHeight);
+        graphics.blitSprite(
+                GuiPipeline.TEXTURED,
+                sprite,
+                160,
+                32,
+                160 - n,
+                vOffset,
+                i - n,
+                y,
+                n,
+                vHeight
+        );
     }
 }
