@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.105.0
+
+- Updated to mc26.4
+
 ## 2.105.0-beta.1
 
 - Updated to mc26.4-rc-1
