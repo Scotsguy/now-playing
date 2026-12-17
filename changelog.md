@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.106.0
+
+- Updated to mc26.4.1
+
 ## 2.105.0
 
 - Updated to mc26.4
